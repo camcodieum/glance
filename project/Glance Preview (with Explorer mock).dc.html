@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>html,body{margin:0;height:100%;}*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:rgba(128,128,128,.4) transparent;}a{color:oklch(0.52 0.15 250);}a:hover{color:oklch(0.44 0.15 250);}::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:rgba(128,128,128,.35);border-radius:var(--rL);border:3px solid transparent;background-clip:padding-box}::-webkit-scrollbar-button{display:none}::-webkit-scrollbar-track{background:transparent}</style>
+</helmet>
+<div style="{{ rootStyle }}">
+<div ref="{{ sceneRef }}" style="position:absolute; inset:0;">
+
+<div data-screen-label="Explorer" style="position:absolute; left:32px; top:32px; bottom:76px; width:max(360px, min(680px, calc(100% - 464px))); background:var(--win); border:1px solid var(--line); border-radius:var(--rL); box-shadow:var(--shadow2); display:flex; flex-direction:column; overflow:hidden;">
+  <div style="display:flex; align-items:center; gap:8px; padding:10px 12px; border-bottom:1px solid var(--line);">
+    <button title="Up one level" onClick="{{ goUp }}" style="width:var(--row); height:var(--row); flex:none; border:0; border-radius:var(--rM); background:transparent; color:var(--ink); font:inherit; font-size:15px; cursor:pointer;" style-hover="background:var(--hover)">↑</button>
+    <div style="flex:1; min-width:0; height:var(--row); display:flex; align-items:center; gap:0; padding:0 6px; background:var(--field); border:1px solid var(--line); border-radius:var(--rM); overflow:hidden;">
+      <sc-for list="{{ crumbs }}" as="c" hint-placeholder-count="2">
+        <sc-if value="{{ c.sep }}" hint-placeholder-val="{{ false }}"><span style="color:var(--faint); padding:0 2px;">›</span></sc-if>
+        <button onClick="{{ c.onClick }}" style="border:0; background:transparent; color:var(--ink); font:inherit; padding:3px 6px; border-radius:var(--rS); cursor:pointer; white-space:nowrap;" style-hover="background:var(--hover)">{{ c.label }}</button>
+      </sc-for>
+    </div>
+  </div>
+  <div style="flex:1; min-height:0; display:flex;">
+    <div style="width:164px; flex:none; background:var(--side); border-right:1px solid var(--line); padding:12px 8px; display:flex; flex-direction:column; gap:2px; overflow:auto;">
+      <div style="font-size:11px; color:var(--muted); padding:0 8px 6px; letter-spacing:.04em; text-transform:uppercase;">Home</div>
+      <sc-for list="{{ nav }}" as="n" hint-placeholder-count="5">
+        <button onClick="{{ n.onClick }}" style="display:flex; align-items:center; gap:10px; width:100%; height:var(--row); padding:0 8px; border:0; border-radius:var(--rM); background:{{ n.bg }}; color:var(--ink); font:inherit; text-align:left; cursor:pointer;" style-hover="background:var(--hover)">
+          <span style="width:18px; height:13px; flex:none; border-radius:2px 3px 3px 3px; background:var(--folder); box-shadow:inset 0 3px 0 var(--folderTab);"></span>
+          <span>{{ n.name }}</span>
+        </button>
+      </sc-for>
+    </div>
+    <div style="flex:1; min-width:0; display:flex; flex-direction:column;">
+      <div style="display:grid; grid-template-columns:{{ exCols }}; gap:12px; padding:8px 16px; font-size:12px; font-family:var(--detail); color:var(--muted); border-bottom:1px solid var(--line);">
+        <span>Name</span><sc-if value="{{ showMod }}" hint-placeholder-val="{{ true }}"><span>Modified</span></sc-if><sc-if value="{{ showType }}" hint-placeholder-val="{{ true }}"><span>Type</span></sc-if><span style="text-align:right;">Size</span>
+      </div>
+      <div style="flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; padding:4px 8px;">
+        <sc-for list="{{ exItems }}" as="it" hint-placeholder-count="6">
+          <div onClick="{{ it.onClick }}" onDoubleClick="{{ it.onDoubleClick }}" onMouseEnter="{{ it.onMouseEnter }}" style="display:grid; grid-template-columns:{{ exCols }}; gap:12px; align-items:center; height:var(--row); padding:0 8px; border-radius:var(--rM); background:{{ it.rowBg }}; cursor:default; user-select:none;" style-hover="box-shadow:inset 0 0 0 1px var(--line)">
+            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+              <sc-if value="{{ it.isFolder }}" hint-placeholder-val="{{ false }}"><span style="width:20px; height:15px; flex:none; border-radius:2px 3px 3px 3px; background:var(--folder); box-shadow:inset 0 3px 0 var(--folderTab);"></span></sc-if>
+              <sc-if value="{{ it.notFolder }}" hint-placeholder-val="{{ true }}"><span style="width:26px; height:18px; flex:none; border-radius:var(--rS); background:{{ it.badgeBg }}; color:var(--badgeInk); font:700 8.5px/18px var(--monoF); text-align:center; letter-spacing:.02em;">{{ it.ext }}</span></sc-if>
+              <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ it.name }}</span>
+            </div>
+            <sc-if value="{{ showMod }}" hint-placeholder-val="{{ true }}"><span style="font-size:12px; font-family:var(--detail); color:var(--muted); white-space:nowrap;">{{ it.modified }}</span></sc-if>
+            <sc-if value="{{ showType }}" hint-placeholder-val="{{ true }}"><span style="font-size:12px; font-family:var(--detail); color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ it.typeText }}</span></sc-if>
+            <span style="font-size:12px; font-family:var(--detail); color:var(--muted); text-align:right; white-space:nowrap;">{{ it.sizeText }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <div style="padding:7px 16px; font-size:12px; font-family:var(--detail); color:var(--muted); border-top:1px solid var(--line);">{{ statusText }}</div>
+    </div>
+  </div>
+</div>
+
+<div style="position:absolute; left:32px; right:32px; bottom:18px; display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+  <div style="flex:1; min-width:240px; font:11.5px/1.4 var(--monoF); color:var(--muted);">{{ hintText }}</div>
+  <div style="display:flex; align-items:center; gap:2px; padding:2px; border:1px solid var(--line); border-radius:var(--rM); background:var(--win);">
+    <span style="padding:0 8px; font:11px var(--monoF); color:var(--muted);">Direction</span>
+    <sc-for list="{{ variants }}" as="v" hint-placeholder-count="3"><button onClick="{{ v.onClick }}" style="height:26px; padding:0 12px; border:0; border-radius:var(--rS); background:{{ v.bg }}; color:{{ v.color }}; font:inherit; font-size:12px; cursor:pointer;">{{ v.label }}</button></sc-for>
+  </div>
+</div>
+
+<sc-if value="{{ showPanel }}" hint-placeholder-val="{{ true }}">
+<div data-screen-label="Glance panel" data-glance-panel="1" style="position:absolute; left:{{ px }}px; top:{{ py }}px; width:400px; max-width:calc(100% - 16px); max-height:calc(100% - {{ py }}px - 20px); display:flex; flex-direction:column; background:var(--panel); backdrop-filter:var(--blur); -webkit-backdrop-filter:var(--blur); border:1px solid var(--line); border-radius:var(--rL); box-shadow:var(--shadow); overflow:hidden; z-index:5;">
+  <div onPointerDown="{{ startDrag }}" style="display:flex; align-items:center; gap:8px; height:44px; flex:none; padding:0 8px 0 14px; cursor:{{ dragCursor }}; touch-action:none;">
+    <span style="width:10px; height:10px; border-radius:3px; background:var(--accent);"></span>
+    <span style="font-weight:600; font-size:13px; letter-spacing:.01em;">Glance</span>
+    <sc-if value="{{ pinned }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px; padding:2px 8px; border-radius:var(--rL); background:var(--sel); color:var(--ink);">Pinned</span></sc-if>
+    <div style="flex:1;"></div>
+    <sc-if value="{{ isAcrylic }}" hint-placeholder-val="{{ false }}"><div title="Background opacity (Ctrl + Shift + wheel)" style="display:flex; align-items:center; gap:6px;"><input type="range" min="20" max="100" step="1" value="{{ opacityVal }}" onChange="{{ onOpacity }}" style="width:72px; accent-color:var(--accent);"></input><span style="width:32px; font:11px var(--monoF); color:var(--muted); text-align:right;">{{ opacityPct }}</span></div></sc-if>
+    <button title="Settings" onClick="{{ toggleSettings }}" style="width:var(--ctl); height:var(--ctl); border:0; border-radius:var(--rM); background:{{ setBg }}; color:var(--muted); font:700 14px/1 inherit; letter-spacing:1px; cursor:pointer;" style-hover="box-shadow:inset 0 0 0 1px var(--line)">···</button>
+    <button title="Pin this preview" onClick="{{ togglePin }}" style="width:var(--ctl); height:var(--ctl); border:0; border-radius:var(--rM); background:{{ pinBg }}; color:{{ pinColor }}; cursor:pointer; display:flex; align-items:center; justify-content:center;" style-hover="box-shadow:inset 0 0 0 1px var(--line)"><span style="width:10px; height:10px; border-radius:50%; border:1.5px solid currentColor; box-shadow:inset 0 0 0 2px transparent;"></span></button>
+    <button title="Collapse" onClick="{{ collapse }}" style="width:var(--ctl); height:var(--ctl); border:0; border-radius:var(--rM); background:transparent; color:var(--muted); cursor:pointer; display:flex; align-items:center; justify-content:center;" style-hover="background:var(--hover)"><span style="width:11px; height:1.5px; background:currentColor;"></span></button>
+    <button title="Hide to tray" onClick="{{ close }}" style="width:var(--ctl); height:var(--ctl); border:0; border-radius:var(--rM); background:transparent; color:var(--muted); font:400 18px/1 inherit; cursor:pointer;" style-hover="background:var(--hover)">×</button>
+  </div>
+
+  <sc-if value="{{ showSettings }}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute; top:44px; right:8px; width:264px; z-index:6; padding:12px; display:flex; flex-direction:column; gap:12px; background:var(--win); border:1px solid var(--line); border-radius:var(--rM); box-shadow:var(--shadow2); font-size:12px;">
+    <sc-if value="{{ isAcrylic }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        <div style="display:flex; justify-content:space-between; color:var(--muted);"><span>Background opacity</span><span style="font-family:var(--monoF); color:var(--ink);">{{ opacityPct }}</span></div>
+        <input type="range" min="20" max="100" step="1" value="{{ opacityVal }}" onChange="{{ onOpacity }}" style="width:100%; accent-color:var(--accent);"></input>
+        <div style="display:flex; gap:2px;">
+          <sc-for list="{{ opPresets }}" as="o" hint-placeholder-count="4"><button onClick="{{ o.onClick }}" style="flex:1; height:22px; border:0; border-radius:var(--rS); background:{{ o.bg }}; color:var(--ink); font:11px var(--monoF); cursor:pointer;">{{ o.label }}</button></sc-for>
+        </div>
+      </div>
+    </sc-if>
+    <sc-for list="{{ settingRows }}" as="r" hint-placeholder-count="4">
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        <span style="color:var(--muted);">{{ r.label }}</span>
+        <div style="display:flex; gap:2px; padding:2px; border:1px solid var(--line); border-radius:var(--rM); background:var(--field);">
+          <sc-for list="{{ r.opts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.onClick }}" style="flex:1; height:24px; border:0; border-radius:var(--rS); background:{{ o.bg }}; color:{{ o.color }}; font:inherit; font-size:12px; cursor:pointer;">{{ o.label }}</button></sc-for>
+        </div>
+      </div>
+    </sc-for>
+    <button onClick="{{ openJson }}" style="height:var(--ctl); border:1px solid var(--line); border-radius:var(--rM); background:var(--field); color:var(--ink); font:12px var(--monoF); cursor:pointer;" style-hover="background:var(--hover)">Edit settings.json</button>
+  </div>
+</sc-if>
+<sc-if value="{{ notJson }}" hint-placeholder-val="{{ true }}">
+  <div style="display:flex; align-items:center; gap:10px; padding:2px 14px 12px; border-bottom:1px solid var(--line); flex:none;">
+    <sc-if value="{{ canBack }}" hint-placeholder-val="{{ false }}"><button title="Back" onClick="{{ pvGoBack }}" style="width:28px; height:28px; flex:none; border:1px solid var(--line); border-radius:var(--rM); background:var(--field); color:var(--ink); font:inherit; font-size:15px; cursor:pointer;" style-hover="background:var(--hover)">‹</button></sc-if>
+    <sc-if value="{{ pvIsFolder }}" hint-placeholder-val="{{ false }}"><span style="width:30px; height:23px; flex:none; border-radius:3px 4px 4px 4px; background:var(--folder); box-shadow:inset 0 4px 0 var(--folderTab);"></span></sc-if>
+    <sc-if value="{{ pvIsFile }}" hint-placeholder-val="{{ true }}"><span style="width:34px; height:24px; flex:none; border-radius:var(--rS); background:{{ pvBadgeBg }}; color:var(--badgeInk); font:700 10px/24px var(--monoF); text-align:center;">{{ pvExt }}</span></sc-if>
+    <div style="flex:1; min-width:0;">
+      <div style="font-size:14px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ pvTitle }}</div>
+      <div style="font-size:12px; font-family:var(--detail); color:var(--muted); margin-top:1px;">{{ pvSub }}</div>
+    </div>
+  </div>
+
+  <div style="flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; padding:14px;">
+    <sc-if value="{{ pvIsFolder }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <input value="{{ filter }}" onChange="{{ onFilter }}" placeholder="Filter this folder" style="flex:1; min-width:0; height:var(--ctl); padding:0 10px; border:1px solid var(--line); border-radius:var(--rM); background:var(--field); color:var(--ink); font:inherit; font-size:12.5px; outline:none;" style-focus="border-color:var(--accent)"></input>
+        <div style="display:flex; padding:2px; gap:2px; border:1px solid var(--line); border-radius:var(--rM); background:var(--field);">
+          <button onClick="{{ setList }}" style="height:24px; padding:0 10px; border:0; border-radius:var(--rS); background:{{ listBg }}; color:var(--ink); font:inherit; font-size:12px; cursor:pointer;">List</button>
+          <button onClick="{{ setGrid }}" style="height:24px; padding:0 10px; border:0; border-radius:var(--rS); background:{{ gridBg }}; color:var(--ink); font:inherit; font-size:12px; cursor:pointer;">Grid</button>
+        </div>
+      </div>
+      <sc-if value="{{ isList }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex; flex-direction:column; gap:1px;">
+          <sc-for list="{{ pvItems }}" as="it" hint-placeholder-count="5">
+            <div onClick="{{ it.onClick }}" style="display:flex; align-items:center; gap:10px; height:var(--row); padding:0 8px; border-radius:var(--rM); cursor:pointer;" style-hover="background:var(--hover)">
+              <sc-if value="{{ it.isFolder }}" hint-placeholder-val="{{ false }}"><span style="width:20px; height:15px; flex:none; border-radius:2px 3px 3px 3px; background:var(--folder); box-shadow:inset 0 3px 0 var(--folderTab);"></span></sc-if>
+              <sc-if value="{{ it.notFolder }}" hint-placeholder-val="{{ true }}"><span style="width:26px; height:18px; flex:none; border-radius:var(--rS); background:{{ it.badgeBg }}; color:var(--badgeInk); font:700 8.5px/18px var(--monoF); text-align:center;">{{ it.ext }}</span></sc-if>
+              <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ it.name }}</span>
+              <span style="font-size:12px; font-family:var(--detail); color:var(--muted); white-space:nowrap;">{{ it.sizeText }}</span>
+              <span style="width:10px; color:var(--faint);">{{ it.chev }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{ isGrid }}" hint-placeholder-val="{{ false }}">
+        <div style="display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px;">
+          <sc-for list="{{ pvItems }}" as="it" hint-placeholder-count="6">
+            <div onClick="{{ it.onClick }}" style="display:flex; flex-direction:column; gap:6px; padding:6px; border-radius:var(--rM); cursor:pointer;" style-hover="background:var(--hover)">
+              <div style="height:68px; border-radius:var(--rM); background:var(--code); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; overflow:hidden;">
+                <sc-if value="{{ it.isFolder }}" hint-placeholder-val="{{ false }}"><span style="width:40px; height:var(--ctl); border-radius:3px 5px 5px 5px; background:var(--folder); box-shadow:inset 0 5px 0 var(--folderTab);"></span></sc-if>
+                <sc-if value="{{ it.isImg }}" hint-placeholder-val="{{ false }}"><span style="width:100%; height:100%; background:repeating-linear-gradient(135deg, var(--stripeA) 0 6px, var(--stripeB) 6px 12px);"></span></sc-if>
+                <sc-if value="{{ it.isOther }}" hint-placeholder-val="{{ true }}"><span style="width:34px; height:24px; border-radius:var(--rS); background:{{ it.badgeBg }}; color:var(--badgeInk); font:700 10px/24px var(--monoF); text-align:center;">{{ it.ext }}</span></sc-if>
+              </div>
+              <span style="font-size:12px; line-height:1.3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ it.name }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{ folderEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding:28px 8px; text-align:center; color:var(--muted); font-size:12.5px;">{{ emptyText }}</div></sc-if>
+    </sc-if>
+
+    <sc-if value="{{ isImage }}" hint-placeholder-val="{{ false }}">
+      <div style="aspect-ratio:4/3; border-radius:var(--rM); border:1px solid var(--line); background:repeating-linear-gradient(135deg, var(--stripeA) 0 8px, var(--stripeB) 8px 16px); display:flex; align-items:center; justify-content:center; padding:16px; text-align:center; font:11.5px/1.5 var(--monoF); color:var(--muted);">{{ mediaLabel }}</div>
+    </sc-if>
+
+    <sc-if value="{{ isVideo }}" hint-placeholder-val="{{ false }}">
+      <div style="position:relative; aspect-ratio:16/9; border-radius:var(--rM); overflow:hidden; background:repeating-linear-gradient(135deg, #1b1d21 0 8px, #23262b 8px 16px); display:flex; align-items:center; justify-content:center;">
+        <span style="position:absolute; top:10px; left:12px; font:11px var(--monoF); color:rgba(255,255,255,.6);">{{ mediaLabel }}</span>
+        <button onClick="{{ togglePlay }}" style="width:48px; height:48px; border-radius:50%; border:0; background:rgba(255,255,255,.92); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:4px;">
+          <sc-if value="{{ notPlaying }}" hint-placeholder-val="{{ true }}"><span style="width:0; height:0; border-left:14px solid #15171a; border-top:9px solid transparent; border-bottom:9px solid transparent; margin-left:4px;"></span></sc-if>
+          <sc-if value="{{ playing }}" hint-placeholder-val="{{ false }}"><span style="width:4px; height:16px; background:#15171a;"></span><span style="width:4px; height:16px; background:#15171a;"></span></sc-if>
+        </button>
+        <div style="position:absolute; left:12px; right:12px; bottom:10px; display:flex; align-items:center; gap:10px; font:11px var(--monoF); color:#fff;">
+          <div style="flex:1; height:3px; border-radius:2px; background:rgba(255,255,255,.25); overflow:hidden;"><div style="width:{{ progress }}%; height:100%; background:#fff;"></div></div>
+          <span>{{ timeText }}</span>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isAudio }}" hint-placeholder-val="{{ false }}">
+      <div style="border:1px solid var(--line); border-radius:var(--rM); padding:16px; display:flex; flex-direction:column; gap:14px; background:var(--code);">
+        <div style="display:flex; align-items:center; gap:2px; height:56px;">
+          <sc-for list="{{ bars }}" as="b" hint-placeholder-count="48"><div style="flex:1; height:{{ b.h }}%; border-radius:2px; background:{{ b.c }};"></div></sc-for>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <button onClick="{{ togglePlay }}" style="width:34px; height:var(--row); border-radius:50%; border:0; background:var(--accent); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:3px;">
+            <sc-if value="{{ notPlaying }}" hint-placeholder-val="{{ true }}"><span style="width:0; height:0; border-left:10px solid var(--accentInk); border-top:6px solid transparent; border-bottom:6px solid transparent; margin-left:3px;"></span></sc-if>
+            <sc-if value="{{ playing }}" hint-placeholder-val="{{ false }}"><span style="width:3px; height:12px; background:var(--accentInk);"></span><span style="width:3px; height:12px; background:var(--accentInk);"></span></sc-if>
+          </button>
+          <span style="font:12px var(--monoF); color:var(--muted);">{{ timeText }}</span>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isPaged }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex; flex-direction:column; align-items:center; gap:10px; padding:16px; border-radius:var(--rM); background:var(--code); border:1px solid var(--line);">
+        <div style="width:{{ pageWidth }}; aspect-ratio:{{ pageAspect }}; border-radius:3px; background:repeating-linear-gradient(135deg, var(--stripeA) 0 8px, var(--stripeB) 8px 16px), var(--page); box-shadow:0 1px 3px rgba(0,0,0,.15); display:flex; align-items:center; justify-content:center; padding:12px; text-align:center; font:11px/1.5 var(--monoF); color:var(--muted);">{{ pageLabel }}</div>
+        <div style="display:flex; align-items:center; gap:10px; font-size:12px; font-family:var(--detail); color:var(--muted);">
+          <button onClick="{{ prevPage }}" style="width:26px; height:26px; border:1px solid var(--line); border-radius:var(--rM); background:var(--field); color:var(--ink); font:inherit; cursor:pointer;">‹</button>
+          <span>{{ pageCounter }}</span>
+          <button onClick="{{ nextPage }}" style="width:26px; height:26px; border:1px solid var(--line); border-radius:var(--rM); background:var(--field); color:var(--ink); font:inherit; cursor:pointer;">›</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isText }}" hint-placeholder-val="{{ false }}">
+      <div style="border:1px solid var(--line); border-radius:var(--rM); background:var(--code); padding:10px 0; overflow:auto; max-width:100%; min-width:0; font:12px/1.65 var(--monoF);">
+        <sc-for list="{{ codeLines }}" as="l" hint-placeholder-count="8">
+          <div style="display:flex; gap:12px; padding:0 12px; white-space:pre;"><span style="width:20px; flex:none; text-align:right; color:var(--faint); user-select:none;">{{ l.n }}</span><span>{{ l.t }}</span></div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isArchive }}" hint-placeholder-val="{{ false }}">
+      <div style="font-size:12px; font-family:var(--detail); color:var(--muted); margin-bottom:8px;">{{ archiveSummary }}</div>
+      <div style="display:flex; flex-direction:column; gap:1px; border:1px solid var(--line); border-radius:var(--rM); padding:4px;">
+        <sc-for list="{{ archiveItems }}" as="it" hint-placeholder-count="5">
+          <div style="display:flex; align-items:center; gap:10px; height:var(--ctl); padding:0 8px;">
+            <span style="width:26px; height:18px; flex:none; border-radius:var(--rS); background:{{ it.badgeBg }}; color:var(--badgeInk); font:700 8.5px/18px var(--monoF); text-align:center;">{{ it.ext }}</span>
+            <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ it.name }}</span>
+            <span style="font-size:12px; font-family:var(--detail); color:var(--muted);">{{ it.sizeText }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isBinary }}" hint-placeholder-val="{{ false }}">
+      <div style="height:96px; border-radius:var(--rM); border:1px dashed var(--line); display:flex; align-items:center; justify-content:center; font:11.5px var(--monoF); color:var(--muted);">No visual preview · details only</div>
+    </sc-if>
+
+    <sc-if value="{{ pvIsFile }}" hint-placeholder-val="{{ true }}">
+      <div style="margin-top:16px; display:grid; grid-template-columns:84px minmax(0,1fr); gap:7px 12px; font-size:12px;">
+        <sc-for list="{{ metaRows }}" as="m" hint-placeholder-count="4">
+          <span style="color:var(--muted);">{{ m.k }}</span><span style="overflow-wrap:anywhere; font-family:{{ m.font }};">{{ m.v }}</span>
+        </sc-for>
+      </div>
+    </sc-if>
+  </div>
+
+  <div style="display:flex; flex-wrap:wrap; gap:8px; padding:10px 12px; border-top:1px solid var(--line); flex:none;">
+    <button onClick="{{ doOpen }}" style="height:var(--ctl); padding:0 14px; border:0; border-radius:var(--rM); background:var(--accent); color:var(--accentInk); font:inherit; font-size:12.5px; font-weight:600; cursor:pointer; white-space:nowrap;" style-hover="filter:brightness(1.08)">Open</button>
+    <button onClick="{{ doCopy }}" style="height:var(--ctl); padding:0 12px; border:1px solid var(--line); border-radius:var(--rM); background:var(--field); color:var(--ink); font:inherit; font-size:12.5px; cursor:pointer; white-space:nowrap;" style-hover="background:var(--hover)">Copy path</button>
+    <button onClick="{{ doReveal }}" style="height:var(--ctl); padding:0 12px; border:1px solid var(--line); border-radius:var(--rM); background:var(--field); color:var(--ink); font:inherit; font-size:12.5px; cursor:pointer; white-space:nowrap;" style-hover="background:var(--hover)">Show in Explorer</button>
+  </div>
+</sc-if>
+<sc-if value="{{ jsonOpen }}" hint-placeholder-val="{{ false }}">
+  <div style="display:flex; align-items:center; gap:10px; padding:2px 14px 12px; border-bottom:1px solid var(--line); flex:none;">
+    <span style="width:34px; height:24px; flex:none; border-radius:var(--rS); background:var(--ink); color:var(--win); font:700 10px/24px var(--monoF); text-align:center;">{ }</span>
+    <div style="flex:1; min-width:0;">
+      <div style="font-size:14px; font-weight:600;">settings.json</div>
+      <div style="font:11.5px var(--monoF); color:var(--muted); margin-top:1px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">%APPDATA%\Glance\settings.json</div>
+    </div>
+  </div>
+  <div style="flex:1; min-height:0; display:flex; flex-direction:column; gap:8px; padding:12px 14px;">
+    <textarea value="{{ jsonText }}" onChange="{{ onJson }}" spellCheck="false" style="flex:1; min-height:280px; width:100%; resize:none; padding:10px 12px; border:1px solid {{ jsonBorder }}; border-radius:var(--rM); background:var(--code); color:var(--ink); font:12px/1.6 var(--monoF); outline:none; white-space:pre; overflow:auto;"></textarea>
+    <div style="font:11.5px/1.4 var(--monoF); color:{{ jsonStatusColor }};">{{ jsonStatus }}</div>
+  </div>
+  <div style="display:flex; flex-wrap:wrap; gap:8px; padding:10px 12px; border-top:1px solid var(--line); flex:none;">
+    <button onClick="{{ closeJson }}" style="height:var(--ctl); padding:0 14px; border:0; border-radius:var(--rM); background:var(--accent); color:var(--accentInk); font:inherit; font-size:12.5px; font-weight:600; cursor:pointer; white-space:nowrap;">Done</button>
+    <button onClick="{{ resetJson }}" style="height:var(--ctl); padding:0 12px; border:1px solid var(--line); border-radius:var(--rM); background:var(--field); color:var(--ink); font:inherit; font-size:12.5px; cursor:pointer; white-space:nowrap;" style-hover="background:var(--hover)">Reset to defaults</button>
+  </div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ collapsed }}" hint-placeholder-val="{{ false }}">
+  <div onPointerDown="{{ startDrag }}" style="position:absolute; left:{{ px }}px; top:{{ py }}px; width:260px; height:42px; display:flex; align-items:center; gap:10px; padding:0 6px 0 16px; border-radius:var(--rPill); background:var(--panel); backdrop-filter:var(--blur); -webkit-backdrop-filter:var(--blur); border:1px solid var(--line); box-shadow:var(--shadow); cursor:{{ dragCursor }}; touch-action:none; z-index:5;">
+    <span style="width:10px; height:10px; flex:none; border-radius:3px; background:var(--accent);"></span>
+    <span style="flex:1; min-width:0; font-size:12.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ pvTitle }}</span>
+    <button onClick="{{ expand }}" style="height:var(--ctl); padding:0 12px; border:0; border-radius:var(--rPill); background:var(--sel); color:var(--ink); font:inherit; font-size:12px; cursor:pointer;">Expand</button>
+  </div>
+</sc-if>
+
+<sc-if value="{{ closed }}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute; right:32px; bottom:64px; display:flex; align-items:center; gap:10px; padding:6px 6px 6px 14px; border-radius:var(--rL); background:var(--win); border:1px solid var(--line); box-shadow:var(--shadow2); font-size:12.5px; z-index:5;">
+    <span style="width:10px; height:10px; border-radius:3px; background:var(--accent);"></span>
+    <span>Glance is running in the tray</span>
+    <button onClick="{{ reopen }}" style="height:28px; padding:0 12px; border:0; border-radius:var(--rM); background:var(--accent); color:var(--accentInk); font:inherit; font-size:12px; font-weight:600; cursor:pointer;">Show</button>
+  </div>
+</sc-if>
+
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute; left:50%; bottom:56px; transform:translateX(-50%); padding:8px 14px; border-radius:var(--rM); background:var(--ink); color:var(--win); font-size:12.5px; box-shadow:var(--shadow2); z-index:10; white-space:nowrap;">{{ toast }}</div>
+</sc-if>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;variant&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Native&quot;,&quot;Minimal&quot;,&quot;Acrylic&quot;],&quot;default&quot;:&quot;Acrylic&quot;,&quot;tsType&quot;:&quot;'Native'|'Minimal'|'Acrylic'&quot;},&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;System&quot;,&quot;Light&quot;,&quot;Dark&quot;],&quot;default&quot;:&quot;Dark&quot;,&quot;tsType&quot;:&quot;'System'|'Light'|'Dark'&quot;},&quot;trigger&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Click&quot;,&quot;Hover&quot;],&quot;default&quot;:&quot;Click&quot;,&quot;tsType&quot;:&quot;'Click'|'Hover'&quot;,&quot;section&quot;:&quot;Behavior&quot;},&quot;folderView&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;List&quot;,&quot;Grid&quot;],&quot;default&quot;:&quot;List&quot;,&quot;tsType&quot;:&quot;'List'|'Grid'&quot;,&quot;section&quot;:&quot;Behavior&quot;}}">
+class Component extends DCLogic {
+  static KIND = { jpg:'image', jpeg:'image', png:'image', heic:'image', mp4:'video', mov:'video', mp3:'audio', wav:'audio', pdf:'pdf', docx:'office', xlsx:'office', pptx:'office', md:'text', rs:'text', toml:'text', txt:'text', html:'text', css:'text', json:'text', zip:'archive', msi:'binary', exe:'binary' };
+  static TYPES = { jpg:'JPEG image', png:'PNG image', mp4:'MP4 video', mp3:'MP3 audio', pdf:'PDF document', docx:'Word document', xlsx:'Excel workbook', md:'Markdown', rs:'Rust source', toml:'TOML config', txt:'Text file', html:'HTML file', css:'CSS file', zip:'ZIP archive', msi:'Installer' };
+  static HUE = { image:150, video:340, audio:295, pdf:25, office:235, text:255, archive:65 };
+  static TREE = (() => {
+    const KB = 1024, MB = KB * KB;
+    const D = (name, modified, children) => ({ name, folder: true, modified, children });
+    const F = (name, size, modified, x) => Object.assign({ name, folder: false, size, modified }, x || {});
+    const MAIN = 'use glance::{shell_hook, preview, window};\n\nfn main() -> anyhow::Result<()> {\n    let ui = window::GlanceWindow::new()?;\n    let rx = shell_hook::watch_selection()?;\n\n    let handle = ui.handle();\n    std::thread::spawn(move || {\n        for path in rx {\n            handle.show(preview::load(&path));\n        }\n    });\n\n    ui.run()\n}';
+    const PREVIEW = 'use std::path::Path;\n\npub enum Preview {\n    Image(image::DynamicImage),\n    Text(String),\n    Folder(Vec<Entry>),\n    Handler(PreviewHandler),\n    Details(FileInfo),\n}\n\npub fn load(path: &Path) -> Preview {\n    if path.is_dir() {\n        return Preview::Folder(list_dir(path));\n    }\n    match ext(path).as_deref() {\n        Some("png" | "jpg" | "jpeg") => image(path),\n        Some("rs" | "md" | "txt" | "toml") => text(path),\n        _ => handler_or_details(path),\n    }\n}';
+    const HOOK = '// Listens for SelectionChanged on every open\n// Explorer window through IShellWindows.\npub fn watch_selection() -> Result<Receiver<PathBuf>> {\n    let (tx, rx) = channel();\n    com::init_sta()?;\n    let shell: IShellWindows = create_instance(&ShellWindows)?;\n    for view in explorer_views(&shell)? {\n        view.on_selection_changed(tx.clone())?;\n    }\n    shell.on_window_registered(tx)?;\n    Ok(rx)\n}';
+    const CARGO = '[package]\nname = "glance"\nversion = "0.4.2"\nedition = "2021"\n\n[dependencies]\nwindows = { version = "0.58", features = [\n    "Win32_UI_Shell", "Win32_System_Com",\n    "Win32_Graphics_Dwm",\n] }\nslint = "1.8"\nimage = "0.25"\nzip = "2"\nsyntect = "5"\nanyhow = "1"';
+    const README = '# Glance\n\nInstant preview for whatever is selected\nin File Explorer.\n\n## Build\n\n    cargo build --release\n\n## Run\n\n    target\\release\\glance.exe';
+    const NOTES = '# Weekly notes\n\n- Send Q4 budget to Dana by Friday\n- Contract v3: check clause 7.2 (termination)\n- Order prints of 6 Lisbon shots\n- Renew domain before Dec 20';
+    const SHORTCUTS = 'Win + E            Open File Explorer\nAlt + Shift + G    Show / hide Glance\nCtrl + Shift + N   New folder\nF2                 Rename';
+    const HTML = '<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <title>Glance</title>\n  <link rel="stylesheet" href="styles.css">\n</head>\n<body>\n  <h1>Glance</h1>\n  <p>See inside files without opening them.</p>\n</body>\n</html>';
+    const CSS = 'body {\n  margin: 0;\n  font-family: system-ui, sans-serif;\n  line-height: 1.5;\n}\n\nh1 {\n  font-size: 2.5rem;\n  letter-spacing: -0.02em;\n}';
+    const lisbon = ['IMG_2041.jpg','IMG_2043.jpg','IMG_2057.jpg','IMG_2060.jpg','IMG_2088.jpg','IMG_2102.jpg'].map((n, i) => F(n, Math.round((3.1 + i * 0.37) * MB), 'Oct ' + (12 + i) + ', 2026', { dims: '4032 × 3024' }));
+    return D('Alex', '', [
+      D('Desktop', 'Dec 8, 2026', [
+        F('Shortcuts.txt', 214, 'Dec 8, 2026', { text: SHORTCUTS }),
+        F('Screenshot 2026-12-08.png', 842 * KB, 'Dec 8, 2026', { dims: '2560 × 1440' }),
+      ]),
+      D('Documents', 'Dec 9, 2026', [
+        D('Invoices', 'Dec 1, 2026', [
+          F('2026-11 Acme.pdf', 212 * KB, 'Dec 1, 2026', { pages: 2 }),
+          F('2026-10 Acme.pdf', 208 * KB, 'Nov 1, 2026', { pages: 2 }),
+          F('2026-09 Northwind.pdf', 96 * KB, 'Oct 3, 2026', { pages: 1 }),
+        ]),
+        D('Archive', 'Jan 4, 2026', []),
+        F('Q4 Budget.xlsx', 58 * KB, 'Dec 5, 2026', { pages: 3 }),
+        F('Contract draft v3.docx', 134 * KB, 'Dec 7, 2026', { pages: 9 }),
+        F('notes.md', 186, 'Dec 9, 2026', { text: NOTES }),
+      ]),
+      D('Downloads', 'Dec 9, 2026', [
+        F('glance-setup-0.4.2.msi', 6.4 * MB, 'Dec 9, 2026', { publisher: 'Glance contributors', version: '0.4.2', signed: 'Yes, valid signature' }),
+        F('photos-export.zip', 48.2 * MB, 'Dec 2, 2026', { entries: [['IMG_1802.jpg', 4.1 * MB], ['IMG_1803.jpg', 3.8 * MB], ['IMG_1811.jpg', 4.6 * MB], ['clip_0042.mp4', 31.2 * MB], ['captions.txt', 1.2 * KB]] }),
+        F('podcast-ep42.mp3', 38.1 * MB, 'Nov 28, 2026', { duration: '41:12' }),
+        F('screen-recording.mp4', 112 * MB, 'Nov 30, 2026', { duration: '2:14', dims: '1920 × 1080' }),
+      ]),
+      D('Pictures', 'Nov 2, 2026', [D('Lisbon 2026', 'Oct 18, 2026', lisbon), F('avatar.png', 96 * KB, 'Mar 3, 2026', { dims: '512 × 512' })]),
+      D('Projects', 'Dec 9, 2026', [
+        D('glance', 'Dec 9, 2026', [
+          D('src', 'Dec 9, 2026', [F('main.rs', 412, 'Dec 9, 2026', { text: MAIN }), F('preview.rs', 1.9 * KB, 'Dec 8, 2026', { text: PREVIEW }), F('shell_hook.rs', 3.2 * KB, 'Dec 9, 2026', { text: HOOK })]),
+          F('Cargo.toml', 388, 'Dec 6, 2026', { text: CARGO }),
+          F('README.md', 214, 'Dec 6, 2026', { text: README }),
+        ]),
+        D('site', 'Nov 20, 2026', [F('index.html', 318, 'Nov 20, 2026', { text: HTML }), F('styles.css', 142, 'Nov 20, 2026', { text: CSS })]),
+      ]),
+    ]);
+  })();
+
+  state = { exPath: ['Documents'], sel: 'notes.md', pv: ['Documents', 'notes.md'], pvBack: [], pinned: false, collapsed: false, closed: false, theme: null, view: null, filter: '', x: Math.max(16, ((typeof window !== 'undefined' && window.innerWidth) || 1200) - 432), y: 40, toast: '', dragging: false, playing: false, t: 0, page: 1, vw: (typeof window !== 'undefined' && window.innerWidth) || 1200, variant: null, opacity: 0.72, showOpacity: false, showSettings: false, jsonOpen: false, jsonText: '', jsonErr: null, trigger: null, extra: { alwaysOnTop: true, hotkey: 'Alt+Shift+G', maxTextPreviewKB: 64, hiddenExtensions: ['.tmp', '.lnk'] } };
+  sceneRef = React.createRef();
+
+  componentDidMount() {
+    const place = () => { const sc = this.sceneRef.current; const w = Math.max(sc ? sc.clientWidth : 0, window.innerWidth || 0, 800); this.setState({ x: Math.max(16, w - 400 - 32) }); };
+    if (this.sceneRef.current && window.ResizeObserver) {
+      this._ro = new ResizeObserver(([e]) => { const w = e.contentRect.width; if (w < 50) return; this.setState(s => ({ vw: w, x: s.userMoved ? s.x : Math.max(16, w - 432) })); });
+      this._ro.observe(this.sceneRef.current); this._obs = this.sceneRef.current;
+    } else place();
+    this._rs = () => this.forceUpdate();
+    window.addEventListener('resize', this._rs);
+    setTimeout(this._rs, 0); setTimeout(this._rs, 300);
+    this._key = e => this.onKey(e);
+    window.addEventListener('keydown', this._key);
+    this._mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    this._mqH = () => this.forceUpdate();
+    if (this._mq && this._mq.addEventListener) this._mq.addEventListener('change', this._mqH);
+    this._wheel = e => {
+      if (!(e.ctrlKey && e.shiftKey) || this.variantName() !== 'Acrylic') return;
+      if (!e.target.closest || !e.target.closest('[data-glance-panel]')) return;
+      e.preventDefault();
+      const d = e.deltaY || e.deltaX;
+      this.setState(s => ({ opacity: Math.min(1, Math.max(0.2, +(s.opacity + (d < 0 ? 0.05 : -0.05)).toFixed(2))) }));
+    };
+    if (this.sceneRef.current) this.sceneRef.current.addEventListener('wheel', this._wheel, { passive: false });
+  }
+  componentWillUnmount() { window.removeEventListener('keydown', this._key); if (this._ro) this._ro.disconnect(); window.removeEventListener('resize', this._rs); if (this._mq && this._mq.removeEventListener) this._mq.removeEventListener('change', this._mqH); if (this.sceneRef.current) this.sceneRef.current.removeEventListener('wheel', this._wheel); clearInterval(this._play); clearTimeout(this._toast); }
+  componentDidUpdate(pp) {
+    if (this._ro && this.sceneRef.current && this.sceneRef.current !== this._obs) { this._ro.disconnect(); this._ro.observe(this.sceneRef.current); this._obs = this.sceneRef.current; }
+    if (pp.theme !== this.props.theme && this.state.theme) this.setState({ theme: null });
+    if (pp.folderView !== this.props.folderView && this.state.view) this.setState({ view: null });
+    if (pp.variant !== this.props.variant && this.state.variant) this.setState({ variant: null });
+  }
+
+  node(path) { let n = Component.TREE; for (const s of path) { n = (n.children || []).find(c => c.name === s); if (!n) return null; } return n; }
+  sorted(n) { return [...(n.children || [])].sort((a, b) => (b.folder - a.folder) || a.name.localeCompare(b.name)); }
+  fmt(b) {
+    if (b < 1024) return b + ' bytes';
+    const u = ['KB', 'MB', 'GB']; let v = b / 1024, i = 0;
+    while (v >= 1024 && i < 2) { v /= 1024; i++; }
+    return (v < 10 ? v.toFixed(1) : Math.round(v)) + ' ' + u[i];
+  }
+  extOf(name) { return name.split('.').pop().toLowerCase(); }
+  variantName() { return this.state.variant || this.props.variant || 'Minimal'; }
+  badge(kind) { if (this._v === 'Minimal') return 'var(--badge)'; const h = Component.HUE[kind]; return h == null ? 'oklch(0.5 0 0)' : 'oklch(0.53 0.13 ' + h + ')'; }
+  meta(c) {
+    if (c.folder) {
+      const n = (c.children || []).length;
+      return { name: c.name, isFolder: true, notFolder: false, ext: '', badgeBg: '', sizeText: n + (n === 1 ? ' item' : ' items'), typeText: 'Folder', modified: c.modified, isImg: false, isOther: false, chev: '›', kind: 'folder' };
+    }
+    const ext = this.extOf(c.name), kind = Component.KIND[ext] || 'binary';
+    return { name: c.name, isFolder: false, notFolder: true, ext: ext.toUpperCase().slice(0, 4), badgeBg: this.badge(kind), sizeText: this.fmt(c.size), typeText: Component.TYPES[ext] || ext.toUpperCase() + ' file', modified: c.modified, isImg: kind === 'image', isOther: kind !== 'image', chev: '', kind };
+  }
+  pathStr(p) { return 'C:\\Users\\Alex' + (p.length ? '\\' + p.join('\\') : ''); }
+  resetMedia() { clearInterval(this._play); return { playing: false, t: 0, page: 1 }; }
+  showToast(msg) { clearTimeout(this._toast); this.setState({ toast: msg }); this._toast = setTimeout(() => this.setState({ toast: '' }), 1800); }
+
+  preview(path) { if (this.state.pinned) return; this.setState({ pv: path, pvBack: [], filter: '', ...this.resetMedia() }); }
+  select(name) { this.setState({ sel: name }); this.preview([...this.state.exPath, name]); }
+  openFolder(path) { this.setState({ exPath: path, sel: null }); }
+
+  onKey(e) {
+    const tag = e.target && e.target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    const cur = this.node(this.state.exPath); if (!cur) return;
+    const items = this.sorted(cur);
+    const idx = items.findIndex(c => c.name === this.state.sel);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const n = e.key === 'ArrowDown' ? Math.min(items.length - 1, idx + 1) : Math.max(0, idx < 0 ? 0 : idx - 1);
+      if (items[n]) this.select(items[n].name);
+    } else if (e.key === 'Enter' && items[idx] && items[idx].folder) {
+      this.openFolder([...this.state.exPath, items[idx].name]);
+    } else if (e.key === 'Backspace' && this.state.exPath.length) {
+      e.preventDefault(); this.openFolder(this.state.exPath.slice(0, -1));
+    }
+  }
+
+  startDrag = e => {
+    if (e.target.closest && e.target.closest('button,input')) return;
+    const sx = e.clientX, sy = e.clientY, ox = (e.currentTarget.closest('[data-glance-panel]') || e.currentTarget).offsetLeft, oy = this.state.y, sc = this.sceneRef.current;
+    const move = ev => {
+      const W = sc ? sc.clientWidth : 2000, H = sc ? sc.clientHeight : 2000, pw = this.state.collapsed ? 260 : 400;
+      this.setState({ x: Math.min(Math.max(0, ox + ev.clientX - sx), Math.max(0, W - pw)), y: Math.min(Math.max(0, oy + ev.clientY - sy), H - 48) });
+    };
+    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); this.setState({ dragging: false }); };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+    this.setState({ dragging: true, userMoved: true }); e.preventDefault();
+  };
+
+  togglePlay = () => {
+    if (this.state.playing) { clearInterval(this._play); this.setState({ playing: false }); return; }
+    const n = this.node(this.state.pv); const dur = this.durSec(n && n.duration);
+    this.setState({ playing: true, t: this.state.t >= dur ? 0 : this.state.t });
+    this._play = setInterval(() => this.setState(s => {
+      const t = Math.min(dur, s.t + dur / 120);
+      if (t >= dur) { clearInterval(this._play); return { t, playing: false }; }
+      return { t };
+    }), 250);
+  };
+  durSec(d) { if (!d) return 1; return d.split(':').reduce((a, v) => a * 60 + +v, 0); }
+  clock(sec) { sec = Math.floor(sec); const m = Math.floor(sec / 60), s = sec % 60; return m + ':' + String(s).padStart(2, '0'); }
+
+  themeVars(v, dark, op) {
+    const mono = "ui-monospace,'Cascadia Mono','Cascadia Code',Menlo,monospace";
+    const base = Object.assign({ '--rS': '4px', '--rM': '6px', '--rL': '10px', '--rPill': '21px', '--row': '32px', '--ctl': '30px', '--blur': 'blur(28px) saturate(1.5)', '--detail': 'inherit', '--monoF': mono, '--badgeInk': '#ffffff', '--badge': 'transparent', '--folder': 'oklch(0.8 0.12 82)', '--folderTab': 'oklch(0.72 0.13 72)' }, dark ? {
+      '--desk': '#131417', '--win': '#1e1f23', '--side': '#1a1b1e', '--panel': 'rgba(38,39,44,0.88)', '--ink': '#ebecef', '--muted': '#a3a6ad', '--faint': '#72767e', '--line': 'rgba(255,255,255,0.09)', '--hover': 'rgba(255,255,255,0.055)', '--sel': 'oklch(0.37 0.07 250)', '--accent': 'oklch(0.75 0.12 250)', '--accentInk': '#0f1115', '--field': 'rgba(255,255,255,0.05)', '--stripeA': 'rgba(255,255,255,0.03)', '--stripeB': 'rgba(255,255,255,0.07)', '--code': 'rgba(255,255,255,0.035)', '--page': '#2b2c31', '--bar': 'rgba(255,255,255,0.18)',
+      '--shadow': '0 28px 70px rgba(0,0,0,.55), 0 2px 8px rgba(0,0,0,.4)', '--shadow2': '0 12px 40px rgba(0,0,0,.45)'
+    } : {
+      '--desk': '#d8dce2', '--win': '#fbfbfc', '--side': '#f3f4f6', '--panel': 'rgba(250,250,251,0.86)', '--ink': '#1a1c20', '--muted': '#5b6068', '--faint': '#8b9098', '--line': 'rgba(20,24,32,0.1)', '--hover': 'rgba(20,24,32,0.05)', '--sel': 'oklch(0.92 0.045 250)', '--accent': 'oklch(0.5 0.15 250)', '--accentInk': '#ffffff', '--field': '#ffffff', '--stripeA': 'rgba(20,24,32,0.035)', '--stripeB': 'rgba(20,24,32,0.075)', '--code': 'rgba(20,24,32,0.035)', '--page': '#ffffff', '--bar': 'rgba(20,24,32,0.16)',
+      '--shadow': '0 28px 70px rgba(15,20,30,.24), 0 2px 8px rgba(15,20,30,.12)', '--shadow2': '0 12px 36px rgba(15,20,30,.14)'
+    });
+    if (v === 'Minimal') Object.assign(base, { '--rS': '2px', '--rM': '3px', '--rL': '4px', '--rPill': '4px', '--row': '26px', '--ctl': '26px', '--blur': 'none', '--detail': mono, '--shadow': 'none', '--shadow2': 'none' }, dark ? {
+      '--desk': '#0c0c0c', '--win': '#161616', '--side': '#121212', '--panel': '#161616', '--ink': '#e6e6e6', '--muted': '#9b9b9b', '--faint': '#6b6b6b', '--line': 'rgba(255,255,255,0.13)', '--hover': 'rgba(255,255,255,0.05)', '--sel': 'rgba(255,255,255,0.1)', '--accent': '#e6e6e6', '--accentInk': '#111111', '--field': 'rgba(255,255,255,0.04)', '--code': 'rgba(255,255,255,0.03)', '--bar': 'rgba(255,255,255,0.16)', '--badge': 'rgba(255,255,255,0.1)', '--badgeInk': '#e6e6e6', '--folder': '#4f4f4f', '--folderTab': '#6e6e6e', '--page': '#1c1c1c'
+    } : {
+      '--desk': '#dcdcdb', '--win': '#fafafa', '--side': '#f3f3f3', '--panel': '#fafafa', '--ink': '#111111', '--muted': '#5a5a5a', '--faint': '#8e8e8e', '--line': 'rgba(0,0,0,0.14)', '--hover': 'rgba(0,0,0,0.05)', '--sel': 'rgba(0,0,0,0.09)', '--accent': '#111111', '--accentInk': '#fafafa', '--field': '#ffffff', '--code': 'rgba(0,0,0,0.03)', '--bar': 'rgba(0,0,0,0.16)', '--badge': 'rgba(0,0,0,0.08)', '--badgeInk': '#111111', '--folder': '#c4c4c4', '--folderTab': '#9e9e9e'
+    });
+    if (v === 'Acrylic') {
+      const svg = "<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.06 0'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>";
+      const noise = 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+      Object.assign(base, {
+        '--panel': noise + ', rgba(' + (dark ? '30,31,35' : '246,246,248') + ',' + op + ')',
+        '--blur': 'blur(40px) saturate(1.7)', '--rS': '4px', '--rM': '5px', '--rL': '8px', '--rPill': '20px', '--row': '30px', '--ctl': '28px', '--detail': mono,
+        '--desk': dark ? '#0f1013' : '#cdd2d9',
+        '--field': dark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.55)',
+        '--code': dark ? 'rgba(0,0,0,0.2)' : 'rgba(255,255,255,0.4)',
+        '--line': dark ? 'rgba(255,255,255,0.11)' : 'rgba(20,24,32,0.12)'
+      });
+    }
+    return base;
+  }
+  static DEFAULT_EXTRA = { alwaysOnTop: true, hotkey: 'Alt+Shift+G', maxTextPreviewKB: 64, hiddenExtensions: ['.tmp', '.lnk'] };
+  onJson = e => {
+    const text = e.target.value, patch = { jsonText: text };
+    try {
+      const o = JSON.parse(text);
+      const cap = x => typeof x === 'string' && x ? x[0].toUpperCase() + x.slice(1).toLowerCase() : null;
+      const d = cap(o.direction); if (['Native', 'Minimal', 'Acrylic'].includes(d)) patch.variant = d;
+      const th = cap(o.theme); if (['System', 'Light', 'Dark'].includes(th)) patch.theme = th;
+      if (typeof o.opacity === 'number') patch.opacity = Math.min(1, Math.max(0.2, o.opacity / 100));
+      const tr = cap(o.previewTrigger); if (['Click', 'Hover'].includes(tr)) patch.trigger = tr;
+      if (o.folderView === 'list' || o.folderView === 'grid') patch.view = o.folderView;
+      const { direction, theme, opacity, previewTrigger, folderView, ...rest } = o;
+      patch.extra = rest; patch.jsonErr = null;
+    } catch (err) { patch.jsonErr = err.message; }
+    this.setState(patch);
+  };
+  renderVals() {
+    const s = this.state, p = this.props;
+    const W = (this.sceneRef.current && this.sceneRef.current.clientWidth) || window.innerWidth || 1200;
+    const tp = s.theme || p.theme || 'System';
+    const dark = tp === 'Dark' || (tp === 'System' && !!window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    const variant = this.variantName(); this._v = variant;
+    const op = s.opacity;
+    const trigger = s.trigger || p.trigger || 'Click';
+    const view = s.view || ((p.folderView || 'List') === 'Grid' ? 'grid' : 'list');
+    const vars = this.themeVars(variant, dark, op);
+    const rootStyle = Object.assign({}, vars, { position: 'fixed', inset: 0, overflow: 'hidden', background: 'var(--desk)', color: 'var(--ink)', fontFamily: '"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif', fontSize: variant === 'Minimal' ? 12.5 : 13, userSelect: s.dragging ? 'none' : 'auto' });
+
+    const cur = this.node(s.exPath) || Component.TREE;
+    const exItems = this.sorted(cur).map(c => Object.assign(this.meta(c), {
+      rowBg: c.name === s.sel ? 'var(--sel)' : 'transparent',
+      onClick: () => this.select(c.name),
+      onDoubleClick: () => c.folder ? this.openFolder([...s.exPath, c.name]) : this.showToast('Opening ' + c.name + ' in its default app'),
+      onMouseEnter: trigger === 'Hover' ? () => this.select(c.name) : undefined,
+    }));
+    const crumbs = [{ label: 'Alex', sep: false, onClick: () => this.openFolder([]) }].concat(s.exPath.map((seg, i) => ({ label: seg, sep: true, onClick: () => this.openFolder(s.exPath.slice(0, i + 1)) })));
+    const nav = Component.TREE.children.map(c => ({ name: c.name, bg: s.exPath[0] === c.name ? 'var(--sel)' : 'transparent', onClick: () => this.openFolder([c.name]) }));
+
+    const pn = this.node(s.pv) || Component.TREE;
+    const pm = this.meta(pn);
+    const k = pm.kind;
+    const ext = pn.folder ? '' : this.extOf(pn.name);
+    let pvItems = [], pvSub = '', folderEmpty = false, emptyText = '';
+    if (pn.folder) {
+      const kids = this.sorted(pn);
+      const nf = kids.filter(c => c.folder).length, nfi = kids.length - nf;
+      pvSub = nfi + (nfi === 1 ? ' file' : ' files') + ', ' + nf + (nf === 1 ? ' folder' : ' folders');
+      const q = s.filter.trim().toLowerCase();
+      pvItems = kids.filter(c => !q || c.name.toLowerCase().includes(q)).map(c => Object.assign(this.meta(c), {
+        onClick: () => this.setState({ pvBack: [...s.pvBack, s.pv], pv: [...s.pv, c.name], filter: '', ...this.resetMedia() })
+      }));
+      folderEmpty = pvItems.length === 0;
+      emptyText = kids.length === 0 ? 'This folder is empty' : 'Nothing matches "' + s.filter + '"';
+    } else {
+      pvSub = pm.typeText + ' · ' + pm.sizeText;
+    }
+
+    const dur = this.durSec(pn.duration);
+    const progress = Math.round((s.t / dur) * 100);
+    const pages = pn.pages || 1, isSheet = ext === 'xlsx';
+    const metaRows = [];
+    if (!pn.folder) {
+      metaRows.push({ k: 'Type', v: pm.typeText }, { k: 'Size', v: pm.sizeText }, { k: 'Modified', v: pn.modified });
+      if (pn.dims) metaRows.push({ k: 'Dimensions', v: pn.dims });
+      if (pn.duration) metaRows.push({ k: 'Length', v: pn.duration });
+      if (pn.pages) metaRows.push({ k: isSheet ? 'Sheets' : 'Pages', v: String(pn.pages) });
+      if (pn.publisher) metaRows.push({ k: 'Publisher', v: pn.publisher }, { k: 'Version', v: pn.version }, { k: 'Signed', v: pn.signed });
+      metaRows.push({ k: 'Location', v: this.pathStr(s.pv.slice(0, -1)), font: 'ui-monospace,"Cascadia Mono",Menlo,monospace' });
+    }
+    const bars = Array.from({ length: 48 }, (_, i) => {
+      const h = 22 + Math.abs(Math.sin(i * 1.7) * 48 + Math.sin(i * 0.43) * 26);
+      return { h: Math.min(100, Math.round(h)), c: i / 48 < s.t / dur ? 'var(--accent)' : 'var(--bar)' };
+    });
+    const archiveItems = (pn.entries || []).map(([n, sz]) => { const e = this.extOf(n); return { name: n, ext: e.toUpperCase(), badgeBg: this.badge(Component.KIND[e] || 'binary'), sizeText: this.fmt(sz) }; });
+    const unpacked = (pn.entries || []).reduce((a, e) => a + e[1], 0);
+
+    const hintText = (trigger === 'Hover' ? 'Hover' : 'Click') + ' a file to preview it  ·  Double-click a folder to open it  ·  ↑ ↓ moves the selection  ·  Drag Glance by its header' + (variant === 'Acrylic' ? '  ·  Ctrl + Shift + wheel over Glance changes opacity' : '');
+
+    return {
+      rootStyle, sceneRef: this.sceneRef,
+      crumbs, nav, exItems,
+      statusText: exItems.length + (exItems.length === 1 ? ' item' : ' items') + (s.sel ? '  ·  1 selected' : ''),
+      goUp: () => s.exPath.length && this.openFolder(s.exPath.slice(0, -1)),
+      hintText,
+      showPanel: !s.collapsed && !s.closed, collapsed: s.collapsed && !s.closed, closed: s.closed,
+      px: Math.max(0, s.userMoved ? Math.min(s.x, W - (s.collapsed ? 260 : 400) - 8) : W - (s.collapsed ? 260 : 400) - 32), py: s.y,
+      exCols: W >= 1144 ? 'minmax(0,1fr) 108px 96px 68px' : W >= 1000 ? 'minmax(0,1fr) 100px 64px' : 'minmax(0,1fr) 64px',
+      showMod: W >= 1000, showType: W >= 1144, dragCursor: s.dragging ? 'grabbing' : 'grab', startDrag: this.startDrag,
+      pinned: s.pinned, pinBg: s.pinned ? 'var(--accent)' : 'transparent', pinColor: s.pinned ? 'var(--accentInk)' : 'var(--muted)',
+      toggleTheme: () => this.setState({ theme: dark ? 'Light' : 'Dark' }),
+      togglePin: () => { const v = !s.pinned; this.setState({ pinned: v }); this.showToast(v ? 'Preview pinned. New selections won’t replace it.' : 'Unpinned. Preview follows your selection.'); },
+      collapse: () => this.setState({ collapsed: true }),
+      expand: () => this.setState({ collapsed: false }),
+      close: () => this.setState({ closed: true }),
+      reopen: () => this.setState({ closed: false, collapsed: false }),
+      canBack: s.pvBack.length > 0,
+      pvGoBack: () => this.setState({ pv: s.pvBack[s.pvBack.length - 1], pvBack: s.pvBack.slice(0, -1), filter: '', ...this.resetMedia() }),
+      pvIsFolder: !!pn.folder, pvIsFile: !pn.folder, pvBadgeBg: pm.badgeBg, pvExt: pm.ext,
+      pvTitle: pn.name, pvSub,
+      filter: s.filter, onFilter: e => this.setState({ filter: e.target.value }),
+      isList: view === 'list' && !folderEmpty, isGrid: view === 'grid' && !folderEmpty,
+      listBg: view === 'list' ? 'var(--sel)' : 'transparent', gridBg: view === 'grid' ? 'var(--sel)' : 'transparent',
+      setList: () => this.setState({ view: 'list' }), setGrid: () => this.setState({ view: 'grid' }),
+      pvItems, folderEmpty, emptyText,
+      isImage: k === 'image', isVideo: k === 'video', isAudio: k === 'audio', isPaged: k === 'pdf' || k === 'office', isText: k === 'text', isArchive: k === 'archive', isBinary: k === 'binary',
+      mediaLabel: k + ' · ' + pn.name + (pn.dims ? ' · ' + pn.dims : ''),
+      playing: s.playing, notPlaying: !s.playing, togglePlay: this.togglePlay,
+      progress, timeText: this.clock(s.t) + ' / ' + (pn.duration || '0:00'), bars,
+      pageAspect: isSheet ? '4 / 3' : '8.5 / 11', pageWidth: isSheet ? '100%' : '72%',
+      pageLabel: ext.toUpperCase() + ' · ' + (isSheet ? 'sheet ' : 'page ') + s.page,
+      pageCounter: s.page + ' / ' + pages,
+      prevPage: () => this.setState({ page: Math.max(1, s.page - 1) }),
+      nextPage: () => this.setState({ page: Math.min(pages, s.page + 1) }),
+      codeLines: pn.text ? pn.text.split('\n').map((t, i) => ({ n: i + 1, t: t || ' ' })) : [],
+      archiveItems, archiveSummary: archiveItems.length + ' items · ' + this.fmt(unpacked) + ' unpacked',
+      metaRows,
+      doOpen: () => pn.folder ? this.openFolder(s.pv) : this.showToast('Opening ' + pn.name + ' in its default app'),
+      doCopy: () => { const t = this.pathStr(s.pv); try { navigator.clipboard && navigator.clipboard.writeText(t).catch(() => {}); } catch (e) {} this.showToast('Copied ' + t); },
+      doReveal: () => { this.setState({ exPath: s.pv.slice(0, -1), sel: s.pv[s.pv.length - 1] }); },
+      hasToast: !!s.toast, toast: s.toast,
+      showSettings: s.showSettings && !s.jsonOpen, setBg: s.showSettings ? 'var(--sel)' : 'transparent',
+      toggleSettings: () => this.setState({ showSettings: !s.showSettings }),
+      settingRows: [
+        ['Direction', ['Native', 'Minimal', 'Acrylic'], variant, v => ({ variant: v })],
+        ['Theme', ['System', 'Light', 'Dark'], tp, v => ({ theme: v })],
+        ['Preview on', ['Click', 'Hover'], trigger, v => ({ trigger: v })],
+        ['Folders', ['List', 'Grid'], view === 'grid' ? 'Grid' : 'List', v => ({ view: v.toLowerCase() })],
+      ].map(([label, opts, cur, fn]) => ({ label, opts: opts.map(o => ({ label: o, bg: o === cur ? 'var(--accent)' : 'transparent', color: o === cur ? 'var(--accentInk)' : 'var(--ink)', onClick: () => this.setState(fn(o)) })) })),
+      jsonOpen: s.jsonOpen, notJson: !s.jsonOpen, jsonText: s.jsonText,
+      openJson: () => this.setState({ jsonOpen: true, showSettings: false, jsonErr: null, jsonText: JSON.stringify(Object.assign({ direction: variant, theme: tp.toLowerCase(), opacity: Math.round(op * 100), previewTrigger: trigger.toLowerCase(), folderView: view }, s.extra), null, 2) }),
+      closeJson: () => this.setState({ jsonOpen: false }),
+      resetJson: () => { const ex = Component.DEFAULT_EXTRA; this.setState({ variant: null, theme: null, opacity: 0.72, trigger: null, view: null, extra: ex, jsonErr: null, jsonText: JSON.stringify(Object.assign({ direction: p.variant || 'Minimal', theme: (p.theme || 'System').toLowerCase(), opacity: 72, previewTrigger: (p.trigger || 'Click').toLowerCase(), folderView: (p.folderView || 'List').toLowerCase() }, ex), null, 2) }); },
+      onJson: this.onJson,
+      jsonBorder: s.jsonErr ? 'oklch(0.6 0.18 25)' : 'var(--line)',
+      jsonStatusColor: s.jsonErr ? 'oklch(0.6 0.18 25)' : 'var(--muted)',
+      jsonStatus: s.jsonErr ? 'Not applied: ' + s.jsonErr : 'Valid. Changes apply as you type.',
+      isAcrylic: variant === 'Acrylic', showOpacity: variant === 'Acrylic' && s.showOpacity,
+      opacityPct: Math.round(op * 100) + '%', opacityVal: Math.round(op * 100),
+      opBtnBg: s.showOpacity ? 'var(--sel)' : 'transparent',
+      toggleOpacity: () => this.setState({ showOpacity: !s.showOpacity }),
+      onOpacity: e => this.setState({ opacity: +e.target.value / 100 }),
+      opPresets: [100, 80, 60, 40].map(n => ({ label: String(n), bg: Math.round(op * 100) === n ? 'var(--sel)' : 'transparent', onClick: () => this.setState({ opacity: n / 100 }) })),
+      variants: ['Native', 'Minimal', 'Acrylic'].map(v => ({ label: v, bg: v === variant ? 'var(--accent)' : 'transparent', color: v === variant ? 'var(--accentInk)' : 'var(--ink)', onClick: () => this.setState({ variant: v }) })),
+    };
+  }
+}
+</script>
+</body>
+</html>
