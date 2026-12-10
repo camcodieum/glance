@@ -28,11 +28,16 @@ pub struct Entry {
     pub size: u64,
     pub cat: Cat,
     pub ext: String,
+    /// Child count for folders (`None` when not counted).
+    pub items: Option<usize>,
 }
 
 pub enum Kind {
     Folder { entries: Vec<Entry>, files: usize, folders: usize },
     Image,
+    /// PDF / Office / video / audio / non-native images: shown through the
+    /// Windows thumbnail cache (same images Explorer shows) when one exists.
+    Media,
     Text { lines: Vec<String>, truncated: bool, limit_kb: u64 },
     Archive { entries: Vec<Entry>, count: usize, total: u64 },
     Details,
@@ -151,6 +156,7 @@ pub fn load(path: &Path, s: &Settings) -> Preview {
             p.dims = image::image_dimensions(path).ok();
             Kind::Image
         }
+        Cat::Image | Cat::Video | Cat::Audio | Cat::Pdf | Cat::Office => Kind::Media,
         Cat::Text => read_text(path, s.max_text_preview_kb).unwrap_or(Kind::Details),
         Cat::Archive if p.ext == "zip" => read_zip(path).unwrap_or(Kind::Details),
         Cat::Other if size < 512 * 1024 => read_text(path, s.max_text_preview_kb).unwrap_or(Kind::Details),
@@ -166,6 +172,7 @@ fn list_dir(path: &Path, s: &Settings) -> std::io::Result<Kind> {
         .map(|e| e.trim_start_matches('.').to_lowercase())
         .collect();
     let mut entries = Vec::new();
+    let mut counted = 0usize;
     for e in fs::read_dir(path)?.flatten().take(5000) {
         let Ok(md) = e.metadata() else { continue };
         if hidden_or_system(&md) {
@@ -177,7 +184,15 @@ fn list_dir(path: &Path, s: &Settings) -> std::io::Result<Kind> {
         if !is_dir && hidden.contains(&ext) {
             continue;
         }
+        // Counting children is cheap locally; cap it so huge trees stay fast.
+        let items = if is_dir && counted < 300 {
+            counted += 1;
+            fs::read_dir(&p).ok().map(|r| r.take(10_000).count())
+        } else {
+            None
+        };
         entries.push(Entry {
+            items,
             name: e.file_name().to_string_lossy().into_owned(),
             size: md.len(),
             cat: if is_dir { Cat::Folder } else { cat_of(&ext) },
@@ -220,6 +235,7 @@ fn read_zip(path: &Path) -> Option<Kind> {
             let is_dir = name.ends_with('/');
             let ext = if is_dir { String::new() } else { ext_of(Path::new(&name)) };
             entries.push(Entry {
+                items: None,
                 cat: if is_dir { Cat::Folder } else { cat_of(&ext) },
                 ext,
                 size: e.size(),
