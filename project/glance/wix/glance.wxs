@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Glance installer (WiX v3 schema).
+  Built on Linux with msitools' wixl:   ./build-windows.sh
+  or on Windows with WiX 3:             candle wix\glance.wxs && light glance.wixobj
+  The UpgradeCode must never change; bump Version for each release so
+  MajorUpgrade replaces the old install in place.
+-->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*"
+           Name="Glance"
+           Language="1033"
+           Version="0.1.0"
+           Manufacturer="Glance contributors"
+           UpgradeCode="90D87F83-D849-4713-90E7-2216D340998E">
+    <Package InstallerVersion="500"
+             Compressed="yes"
+             InstallScope="perMachine"
+             Description="Glance – instant preview for File Explorer"
+             Comments="Floating preview of whatever is selected in File Explorer" />
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Glance is already installed." />
+    <Media Id="1" Cabinet="glance.cab" EmbedCab="yes" />
+
+    <Icon Id="GlanceIcon" SourceFile="assets/glance.ico" />
+    <Property Id="ARPPRODUCTICON" Value="GlanceIcon" />
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLDIR" Name="Glance">
+          <Component Id="GlanceExe" Guid="DE0E250F-0B31-482C-B959-7F010599334D" Win64="yes">
+            <File Id="GlanceExeFile" Name="glance.exe"
+                  Source="target/x86_64-pc-windows-gnu/release/glance.exe" KeyPath="yes" />
+          </Component>
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder">
+        <Component Id="StartMenuShortcut" Guid="D54E68C5-DFFF-4327-9DE2-45D5AF58EE7C">
+          <Shortcut Id="GlanceStartMenu" Name="Glance"
+                    Description="Instant preview for File Explorer (Alt+Shift+G)"
+                    Target="[INSTALLDIR]glance.exe" WorkingDirectory="INSTALLDIR"
+                    Icon="GlanceIcon" />
+          <RegistryValue Root="HKCU" Key="Software\Glance" Name="StartMenuShortcut"
+                         Type="integer" Value="1" KeyPath="yes" />
+        </Component>
+      </Directory>
+      <Directory Id="StartupFolder">
+        <Component Id="StartupShortcut" Guid="9A7EAA0B-2315-48BF-A9A0-38BCF3ED6D3F">
+          <Shortcut Id="GlanceStartup" Name="Glance"
+                    Description="Start Glance when you sign in"
+                    Target="[INSTALLDIR]glance.exe" WorkingDirectory="INSTALLDIR"
+                    Icon="GlanceIcon" />
+          <RegistryValue Root="HKCU" Key="Software\Glance" Name="StartupShortcut"
+                         Type="integer" Value="1" KeyPath="yes" />
+        </Component>
+      </Directory>
+    </Directory>
+
+    <Feature Id="Main" Title="Glance" Level="1">
+      <ComponentRef Id="GlanceExe" />
+      <ComponentRef Id="StartMenuShortcut" />
+      <ComponentRef Id="StartupShortcut" />
+    </Feature>
+  </Product>
+</Wix>

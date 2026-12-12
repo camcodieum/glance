@@ -21,6 +21,13 @@ pub enum Theme {
     Dark,
 }
 
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
+#[serde(rename_all = "lowercase")]
+pub enum FolderView {
+    List,
+    Grid,
+}
+
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Settings {
@@ -28,8 +35,8 @@ pub struct Settings {
     pub theme: Theme,
     /// Backdrop opacity in percent (20–100). Only the background fades; text stays opaque.
     pub opacity: u8,
+    pub folder_view: FolderView,
     pub always_on_top: bool,
-    pub start_with_windows: bool,
     pub max_text_preview_kb: u64,
     pub hidden_extensions: Vec<String>,
 }
@@ -40,8 +47,8 @@ impl Default for Settings {
             direction: Direction::Acrylic,
             theme: Theme::System,
             opacity: 72,
+            folder_view: FolderView::List,
             always_on_top: true,
-            start_with_windows: false,
             max_text_preview_kb: 64,
             hidden_extensions: vec![".tmp".into(), ".lnk".into()],
         }
