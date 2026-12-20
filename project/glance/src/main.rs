@@ -18,7 +18,7 @@ fn main() -> eframe::Result<()> {
     let mut vp = egui::ViewportBuilder::default()
         .with_title("Glance")
         .with_app_id("Glance")
-        .with_inner_size([400.0, 600.0])
+        .with_inner_size(store.settings.window_size())
         .with_min_inner_size([260.0, 42.0])
         .with_decorations(false)
         .with_transparent(true)

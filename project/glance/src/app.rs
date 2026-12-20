@@ -54,6 +54,10 @@ pub struct GlanceApp {
     applied_settings: Settings,
     pal: Palette,
     first_frame: bool,
+    /// Ignore size mismatches until then: a resize Glance asked for is still landing.
+    size_guard: Instant,
+    /// A user resize waiting to settle before it is written to settings.json.
+    size_seen: Option<(Vec2, Instant)>,
     _tray: Option<tray_icon::TrayIcon>,
 }
 
@@ -113,6 +117,8 @@ impl GlanceApp {
             dark_checked: Instant::now(),
             applied: None,
             first_frame: true,
+            size_guard: Instant::now(),
+            size_seen: None,
             _tray: tray,
         }
     }
@@ -137,6 +143,55 @@ impl GlanceApp {
 
     fn save_settings(&mut self) {
         self.store.save();
+    }
+
+    /// Resize to `size`, or remember it for Expand when collapsed.
+    fn apply_size(&mut self, ctx: &egui::Context, size: Vec2) {
+        if self.collapsed.is_some() {
+            self.collapsed = Some(size);
+            return;
+        }
+        ctx.send_viewport_cmd(ViewportCommand::InnerSize(size));
+        self.size_guard = Instant::now() + Duration::from_secs(1);
+        self.size_seen = None;
+    }
+
+    /// Writes a size the user dragged to back into settings.json, once it has
+    /// held still for half a second.
+    fn track_resize(&mut self, ctx: &egui::Context) {
+        if self.collapsed.is_some() || Instant::now() < self.size_guard {
+            self.size_seen = None;
+            return;
+        }
+        let cur = ctx.screen_rect().size().round();
+        let clamped = vec2(
+            cur.x.clamp(settings::MIN_WIDTH as f32, settings::MAX_SIDE as f32),
+            cur.y.clamp(settings::MIN_HEIGHT as f32, settings::MAX_SIDE as f32),
+        );
+        if clamped == Vec2::from(self.store.settings.window_size()) {
+            self.size_seen = None;
+            return;
+        }
+        match self.size_seen {
+            Some((seen, since)) if seen == clamped => {
+                if since.elapsed() >= Duration::from_millis(500) {
+                    self.size_seen = None;
+                    let (w, h) = (clamped.x as u32, clamped.y as u32);
+                    self.store.settings.width = w;
+                    self.store.settings.height = h;
+                    // Already the window's size: keep sync() from resizing again.
+                    self.applied_settings.width = w;
+                    self.applied_settings.height = h;
+                    self.save_settings();
+                    if self.json_open && self.json_err.is_none() {
+                        if let Ok(t) = serde_json::to_string_pretty(&self.store.settings) {
+                            self.json_text = t;
+                        }
+                    }
+                }
+            }
+            _ => self.size_seen = Some((clamped, Instant::now())),
+        }
     }
 
     /// Pull in Explorer selections, finished loads, settings-file edits; push
@@ -184,6 +239,9 @@ impl GlanceApp {
             } else {
                 egui::WindowLevel::Normal
             }));
+        }
+        if s.window_size() != self.applied_settings.window_size() {
+            self.apply_size(ctx, Vec2::from(s.window_size()));
         }
         let reload = s.hidden_extensions != self.applied_settings.hidden_extensions
             || s.max_text_preview_kb != self.applied_settings.max_text_preview_kb;
@@ -249,11 +307,13 @@ impl eframe::App for GlanceApp {
     }
 
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
-        if std::mem::take(&mut self.first_frame) && ctx.screen_rect().height() < 200.0 {
-            // Last session ended while collapsed; eframe restored the bar size.
-            ctx.send_viewport_cmd(ViewportCommand::InnerSize(vec2(400.0, 600.0)));
+        if std::mem::take(&mut self.first_frame) {
+            // eframe restores last session's size, possibly the collapsed bar;
+            // settings.json width/height win.
+            self.apply_size(ctx, Vec2::from(self.store.settings.window_size()));
         }
         self.sync(ctx);
+        self.track_resize(ctx);
         self.handle_input(ctx);
         ctx.request_repaint_after(Duration::from_millis(700)); // settings.json hot reload
 
