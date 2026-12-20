@@ -41,13 +41,18 @@ can also edit it inside Glance with **··· → Edit settings.json**.
   "folderView": "list",
   "alwaysOnTop": true,
   "maxTextPreviewKB": 64,
-  "hiddenExtensions": [".tmp", ".lnk"]
+  "hiddenExtensions": [".tmp", ".lnk"],
+  "width": 400,
+  "height": 600
 }
 ```
 
 `direction`: `native` | `minimal` | `acrylic`. `theme`: `system` | `light` | `dark`.
 `opacity`: 20–100, Acrylic only; it fades the backdrop, never the text. `folderView`:
-`list` | `grid`. Missing keys fall back to these defaults.
+`list` | `grid`. `width` / `height`: window size in pixels at 100% display
+scaling (minimum 260 × 200); saving the file resizes Glance right away, and
+dragging the resize grip writes the new size back here. Missing keys fall back
+to these defaults.
 
 ## Build
 

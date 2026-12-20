@@ -39,6 +39,23 @@ pub struct Settings {
     pub always_on_top: bool,
     pub max_text_preview_kb: u64,
     pub hidden_extensions: Vec<String>,
+    /// Window size in logical pixels. Dragging the resize grip writes it back here.
+    pub width: u32,
+    pub height: u32,
+}
+
+pub const MIN_WIDTH: u32 = 260;
+pub const MIN_HEIGHT: u32 = 200;
+pub const MAX_SIDE: u32 = 10_000;
+
+impl Settings {
+    /// `width` × `height`, clamped to what the window allows.
+    pub fn window_size(&self) -> [f32; 2] {
+        [
+            self.width.clamp(MIN_WIDTH, MAX_SIDE) as f32,
+            self.height.clamp(MIN_HEIGHT, MAX_SIDE) as f32,
+        ]
+    }
 }
 
 impl Default for Settings {
@@ -51,6 +68,8 @@ impl Default for Settings {
             always_on_top: true,
             max_text_preview_kb: 64,
             hidden_extensions: vec![".tmp".into(), ".lnk".into()],
+            width: 400,
+            height: 600,
         }
     }
 }
